@@ -1,123 +1,244 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f5f2">
-  <meta name="description" content="PACE 150 — test your reaction and shot timing against simulated fast bowling.">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f4ef" />
   <title>PACE 150 — Face the pace</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <main class="app-shell">
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="app">
     <header class="topbar">
-      <a class="wordmark" href="./" aria-label="PACE 150 home"><span class="mark"></span>PACE <span class="wordmark-number">150</span></a>
-      <button class="icon-button" id="soundToggle" aria-label="Toggle sound" title="Toggle sound">SOUND <span id="soundState">OFF</span></button>
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>PACE 150</span>
+      </div>
+      <button id="soundToggle" class="icon-btn" type="button" aria-label="Toggle sound">
+        SOUND <span id="soundState">OFF</span>
+      </button>
     </header>
 
-    <section class="screen active" id="homeScreen">
-      <div class="eyebrow">THE FAST BOWLING TEST <span class="eyebrow-line"></span></div>
-      <h1>FACE<br><span>THE PACE.</span></h1>
-      <p class="intro">Watch the 5-second countdown, wait for the throw, and time a single tap as the ball reaches the bat.</p>
-      <div class="hero-stat">
-        <div><strong>12</strong><span>BALLS (2 OVERS)</span></div>
-        <div><strong>100–150</strong><span>KM/H SIMULATED</span></div>
-        <div><strong>5.0s</strong><span>THROW TIMER</span></div>
+    <!-- SCREEN 1: HOME -->
+    <section id="homeScreen" class="screen active" aria-label="Pace selection">
+      <div class="hero-copy">
+        <p class="eyebrow">2 OVERS · 12 BALLS · 5S THROW TIMER</p>
+        <h1>Face the <span class="accent">pace.</span></h1>
+        <p class="lead">
+          Each delivery counts down 5.0s before the ball is thrown. Tap once right as the ball reaches the bat graphic.
+        </p>
       </div>
-      <div class="speed-picker">
-        <div class="section-label">CHOOSE YOUR PACE</div>
-        <div class="speed-options" role="group" aria-label="Choose bowling speed">
-          <button class="speed-option" data-speed="100">100<span>KM/H</span></button>
-          <button class="speed-option" data-speed="110">110<span>KM/H</span></button>
-          <button class="speed-option selected" data-speed="120">120<span>KM/H</span></button>
-          <button class="speed-option" data-speed="130">130<span>KM/H</span></button>
-          <button class="speed-option" data-speed="140">140<span>KM/H</span></button>
-          <button class="speed-option" data-speed="150">150<span>KM/H</span></button>
+
+      <div class="speed-block">
+        <div class="block-header">
+          <span class="micro-label">SELECT BOWLING PACE</span>
+          <span class="micro-value">100–150 KM/H</span>
+        </div>
+        <div class="speed-grid" role="group" aria-label="Bowling speed in km/h">
+          <button type="button" class="speed-option" data-speed="100">
+            <strong>100</strong>
+            <span>KM/H</span>
+          </button>
+          <button type="button" class="speed-option" data-speed="110">
+            <strong>110</strong>
+            <span>KM/H</span>
+          </button>
+          <button type="button" class="speed-option selected" data-speed="120">
+            <strong>120</strong>
+            <span>KM/H</span>
+          </button>
+          <button type="button" class="speed-option" data-speed="130">
+            <strong>130</strong>
+            <span>KM/H</span>
+          </button>
+          <button type="button" class="speed-option" data-speed="140">
+            <strong>140</strong>
+            <span>KM/H</span>
+          </button>
+          <button type="button" class="speed-option" data-speed="150">
+            <strong>150</strong>
+            <span>KM/H</span>
+          </button>
         </div>
       </div>
-      <div class="how-it-works">
-        <div class="how-row"><span class="step-no">01</span><span><b>5S TIMER</b> — ball is thrown after the 5-second countdown ends.</span></div>
-        <div class="how-row"><span class="step-no">02</span><span><b>SINGLE TAP</b> — tap once as the ball reaches the bat across 2 overs (12 balls).</span></div>
+
+      <div class="rules-strip">
+        <div>
+          <span class="micro-label">PRE-THROW</span>
+          <p>5.0s countdown before release</p>
+        </div>
+        <div>
+          <span class="micro-label">SHOT INPUT</span>
+          <p>Single tap right at the bat</p>
+        </div>
+        <div>
+          <span class="micro-label">FORMAT</span>
+          <p>2 overs (12 deliveries)</p>
+        </div>
       </div>
-      <button class="primary-button" id="startButton">TAKE THE CHALLENGE <span>↗</span></button>
-      <p class="fine-print">A simulated skill challenge. Not a measure of professional batting ability.</p>
+
+      <button id="startButton" class="primary-btn" type="button">
+        START 2-OVER SPELL
+        <span aria-hidden="true">→</span>
+      </button>
     </section>
 
-    <section class="screen" id="gameScreen" aria-live="polite">
-      <div class="game-topline">
-        <div><div class="section-label">YOUR INNINGS (2 OVERS)</div><div class="delivery-count"><span id="deliveryNumber">01</span><span class="muted"> / 12</span></div></div>
-        <div class="speed-badge"><span id="activeSpeed">120</span><small>KM/H</small></div>
+    <!-- SCREEN 2: ACTIVE DELIVERY -->
+    <section id="gameScreen" class="screen" aria-label="Active delivery">
+      <div class="innings-bar">
+        <div>
+          <span class="micro-label">YOUR INNINGS (2 OVERS)</span>
+          <div class="delivery-counter"><span id="deliveryNumber">01</span> <span class="muted">/ 12</span></div>
+        </div>
+        <div class="innings-right">
+          <div class="live-total-box">
+            <span class="micro-label">TOTAL</span>
+            <div class="live-total-value"><span id="liveTotalRuns">0</span> <span class="unit">RUNS</span></div>
+          </div>
+          <div class="speed-badge"><span id="activeSpeed">120</span> <span class="unit">KM/H</span></div>
+        </div>
       </div>
-      <div class="progress-track"><div id="progressFill"></div></div>
-      <div class="phase-label" id="phaseLabel">5.0s</div>
-      <div class="arena" id="arena">
-        <div class="pitch-lines"><span></span><span></span><span></span></div>
-        <div class="stumps bowler-stumps"><i></i><i></i><i></i></div>
-        <div class="bowler-figure" id="bowler"><span class="bowler-head"></span><span class="bowler-body"></span><span class="bowler-arm"></span></div>
-        <div class="ball" id="ball"></div>
-        <div class="strike-zone"></div>
-        <div class="bat-mark"><span></span><span></span><span></span></div>
-        <div class="stumps batter-stumps"><i></i><i></i><i></i></div>
-        <div class="release-flash" id="releaseFlash"></div>
-        <div class="arena-caption" id="arenaCaption">BALL THROWS IN 5.0s</div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
       </div>
-      <div class="instruction" id="instruction">5s timer running — ball throws at 0.0s, then tap once at the bat.</div>
+
+      <div id="ballTimeline" class="ball-timeline" aria-label="Ball by ball score"></div>
+
+      <div class="arena-wrap">
+        <div id="phaseLabel" class="phase-pill">5.0s</div>
+        <div id="arena" class="arena">
+          <div class="pitch-line"></div>
+          <div class="crease bowler-crease"></div>
+          <div class="crease batter-crease"></div>
+          <div class="stumps bowler-stumps"><span></span><span></span><span></span></div>
+          <div class="stumps batter-stumps"><span></span><span></span><span></span></div>
+          <div id="bowler" class="bowler">
+            <div class="bowler-head"></div>
+            <div class="bowler-body"></div>
+            <div class="bowler-arm"></div>
+          </div>
+          <div class="bat-zone"></div>
+          <div id="ball" class="ball"></div>
+          <div id="releaseFlash" class="release-flash"></div>
+          <div id="arenaCaption" class="arena-caption">BALL THROWS IN 5.0s</div>
+        </div>
+      </div>
+
       <div class="tap-zone">
-        <button class="tap-button" id="tapButton" disabled><span id="tapButtonText">WAIT</span><small id="tapButtonSub">THROW IN 5.0s</small></button>
+        <p id="instruction" class="instruction">5s timer running — ball throws at 0.0s, then tap once at the bat.</p>
+        <button id="tapButton" class="tap-button" type="button" disabled>
+          <span id="tapButtonText">WAIT</span>
+          <small id="tapButtonSub">THROW IN 5.0s</small>
+        </button>
       </div>
-      <div class="live-metrics">
-        <div><span>THROW TIMER</span><strong id="reactionLive">5.0s</strong></div>
-        <div><span>SHOT TIMING</span><strong id="timingLive">—</strong></div>
-        <div><span>PACE</span><strong id="paceLive">—</strong></div>
+
+      <div class="live-strip">
+        <div>
+          <span class="micro-label">THROW TIMER</span>
+          <strong id="reactionLive">5.0s</strong>
+        </div>
+        <div>
+          <span class="micro-label">SHOT TIMING</span>
+          <strong id="timingLive">—</strong>
+        </div>
+        <div>
+          <span class="micro-label">PACE</span>
+          <strong id="paceLive">120</strong>
+        </div>
       </div>
-      <button class="text-button quit-button" id="quitButton">END CHALLENGE</button>
+
+      <button id="quitButton" class="text-link" type="button">END CHALLENGE</button>
     </section>
 
-    <section class="screen" id="deliveryScreen">
-      <div class="eyebrow">DELIVERY RESULT <span class="eyebrow-line"></span></div>
-      <div class="delivery-result-head"><span class="result-index" id="resultIndex">01 / 12</span><span class="result-pace" id="resultPace">120 KM/H</span></div>
-      <h2 id="deliveryGrade">WELL PLAYED.</h2>
-      <p class="result-summary" id="deliverySummary">A solid response to the delivery.</p>
-      <div class="result-grid">
-        <div class="result-card"><span>THROW CUE</span><strong id="reactionResult">5.0s TIMER</strong><small id="reactionGrade">5S TIMER</small></div>
-        <div class="result-card"><span>SHOT TIMING</span><strong id="timingResult">—</strong><small id="timingGrade">—</small></div>
+    <!-- SCREEN 3: DELIVERY RESULT -->
+    <section id="deliveryScreen" class="screen" aria-label="Delivery result">
+      <div class="result-top">
+        <span class="micro-label">DELIVERY <span id="resultIndex">01 / 12</span></span>
+        <span class="pill-outline" id="resultPace">120 KM/H</span>
       </div>
-      <div class="timing-scale">
-        <div class="scale-header"><span>SHOT CONTACT WINDOW</span><span id="timingOffset">—</span></div>
-        <div class="scale-track"><div class="scale-center"></div><div class="scale-dot" id="scaleDot"></div></div>
-        <div class="scale-labels"><span>EARLY</span><span>IDEAL</span><span>LATE</span></div>
+
+      <h2 id="deliveryGrade" class="result-headline">WELL PLAYED.</h2>
+      <p id="deliverySummary" class="result-sub">FOUR RUNS · 4 runs · 82/100 delivery score.</p>
+
+      <div class="metrics-two">
+        <div class="metric-card">
+          <span class="micro-label">RELEASE WINDOW</span>
+          <strong id="reactionResult">5.0s TIMER</strong>
+          <span id="reactionGrade" class="metric-note">5S TIMER</span>
+        </div>
+        <div class="metric-card">
+          <span class="micro-label">BAT TIMING ERROR</span>
+          <strong id="timingResult">+0 ms</strong>
+          <span id="timingGrade" class="metric-note">SWEET SPOT</span>
+        </div>
       </div>
-      <button class="primary-button" id="nextButton">NEXT DELIVERY <span>↗</span></button>
+
+      <div class="scale-card">
+        <div class="scale-labels">
+          <span>EARLY</span>
+          <span>BAT CONTACT</span>
+          <span>LATE</span>
+        </div>
+        <div class="scale-track">
+          <div class="scale-center"></div>
+          <div id="scaleDot" class="scale-dot"></div>
+        </div>
+        <div class="scale-foot">
+          <span>OFFSET FROM BAT</span>
+          <strong id="timingOffset">+0 MS</strong>
+        </div>
+      </div>
+
+      <button id="nextButton" class="primary-btn" type="button">
+        NEXT DELIVERY <span aria-hidden="true">↗</span>
+      </button>
     </section>
 
-    <section class="screen" id="summaryScreen">
-      <div class="eyebrow">INNINGS COMPLETE (2 OVERS) <span class="eyebrow-line"></span></div>
-      <h2 class="summary-title">YOU FACED<br><span>THE PACE.</span></h2>
-      <div class="overall-score"><strong id="overallScore">—</strong><span>PACE SCORE <small>/ 100</small></span></div>
-      <div class="summary-stats">
-        <div><span>TOTAL RUNS</span><strong id="totalRuns">0</strong></div>
-        <div><span>TOTAL 4S</span><strong id="totalFours">0</strong></div>
-        <div><span>TOTAL 6S</span><strong id="totalSixes">0</strong></div>
-        <div><span>BEST DELIVERY #</span><strong id="bestDeliveryNumber">—</strong></div>
-        <div><span>AVG. TIMING ERROR</span><strong id="avgTiming">—</strong></div>
-        <div><span>BEST DELIVERY</span><strong id="bestDelivery">—</strong></div>
-        <div><span>PACE FACED</span><strong id="summaryPace">—</strong></div>
+    <!-- SCREEN 4: SUMMARY -->
+    <section id="summaryScreen" class="screen" aria-label="2-over summary">
+      <div class="result-top">
+        <span class="micro-label">2-OVER INNINGS SUMMARY</span>
+        <span class="pill-outline" id="summaryPace">120 KM/H</span>
       </div>
-      <div class="verdict" id="verdict">A promising innings.</div>
-      <div class="summary-actions">
-        <button class="primary-button" id="shareButton">SHARE YOUR SCORE <span>↗</span></button>
-        <button class="secondary-button" id="retryButton">PLAY AGAIN</button>
-      </div>
-      <p class="fine-print">Scores are generated from this browser simulation. Device latency and display refresh can affect results.</p>
-    </section>
 
-    <footer class="footer"><span>PACE 150</span><span>SIMULATED FAST-BOWLING CHALLENGE</span></footer>
+      <div class="score-hero">
+        <div class="score-big"><span id="overallScore">0</span><span class="score-denom">/100</span></div>
+        <p id="verdict" class="result-sub">Fast bowling is tough over 2 overs. Reset, focus and take on another spell.</p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="metric-card">
+          <span class="micro-label">TOTAL RUNS</span>
+          <strong id="totalRuns">0</strong>
+        </div>
+        <div class="metric-card">
+          <span class="micro-label">FOURS / SIXES</span>
+          <strong><span id="totalFours">0</span> / <span id="totalSixes">0</span></strong>
+        </div>
+        <div class="metric-card">
+          <span class="micro-label">AVG TIMING ERROR</span>
+          <strong id="avgTiming">—</strong>
+        </div>
+        <div class="metric-card">
+          <span class="micro-label">BEST DELIVERY</span>
+          <strong id="bestDelivery">0/100</strong>
+          <span id="bestDeliveryNumber" class="metric-note">—</span>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button id="retryButton" class="primary-btn" type="button">BACK TO THE PITCH.</button>
+        <button id="shareButton" class="secondary-btn" type="button">SHARE SCORE</button>
+      </div>
+    </section>
   </main>
-  <div class="toast" id="toast" role="status"></div>
-  <script src="js/scoring.js"></script>
-  <script src="js/engine.js"></script>
-  <script src="js/app.js"></script>
+
+  <script src="./js/scoring.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/app.js"></script>
 </body>
 </html>

@@ -44,6 +44,65 @@
     } catch (e) {}
   }
 
+  function computeTotalRuns(pendingRuns = 0) {
+    const completedRuns = results.reduce(
+      (sum, x) => sum + (Number.isFinite(x.runs) ? x.runs : PaceScoring.shotRuns(x.timingError, x.flightMs)),
+      0
+    );
+    return completedRuns + pendingRuns;
+  }
+
+  function renderBallTimeline(pendingCurrentRuns = null) {
+    const container = $("ballTimeline");
+    if (!container) return;
+
+    const chips = [];
+    for (let i = 0; i < totalDeliveries; i++) {
+      const ballLabel = `B${i + 1}`;
+      const past = results[i];
+
+      if (past) {
+        const r = Number.isFinite(past.runs) ? past.runs : PaceScoring.shotRuns(past.timingError, past.flightMs);
+        const cls = r === 6 ? "boundary-six" : r === 4 ? "boundary-four" : r === 0 ? "dot-ball" : "";
+        chips.push(
+          `<div class="ball-chip ${cls}" title="Ball ${i + 1}: ${r} run${r === 1 ? "" : "s"}">` +
+            `<span class="chip-score">${r}</span>` +
+            `<span class="chip-label">${ballLabel}</span>` +
+          `</div>`
+        );
+      } else if (i === deliveryIndex && pendingCurrentRuns !== null) {
+        const r = pendingCurrentRuns;
+        const cls = r === 6 ? "active boundary-six" : r === 4 ? "active boundary-four" : r === 0 ? "active dot-ball" : "active";
+        chips.push(
+          `<div class="ball-chip ${cls}" title="Ball ${i + 1}: ${r} run${r === 1 ? "" : "s"}">` +
+            `<span class="chip-score">${r}</span>` +
+            `<span class="chip-label">${ballLabel}</span>` +
+          `</div>`
+        );
+      } else if (i === deliveryIndex) {
+        chips.push(
+          `<div class="ball-chip active pending" title="Ball ${i + 1}: Current ball">` +
+            `<span class="chip-score">•</span>` +
+            `<span class="chip-label">${ballLabel}</span>` +
+          `</div>`
+        );
+      } else {
+        chips.push(
+          `<div class="ball-chip pending" title="Ball ${i + 1}: Upcoming">` +
+            `<span class="chip-score">—</span>` +
+            `<span class="chip-label">${ballLabel}</span>` +
+          `</div>`
+        );
+      }
+    }
+
+    container.innerHTML = chips.join("");
+    const totalEl = $("liveTotalRuns");
+    if (totalEl) {
+      totalEl.textContent = computeTotalRuns(pendingCurrentRuns ?? 0);
+    }
+  }
+
   function resetGame() {
     deliveryIndex = 0;
     results = [];
@@ -51,7 +110,7 @@
   }
 
   function startDelivery() {
-    const flightMs = Math.round((18.44 / (selectedSpeed / 3.6)) * 1000 * pitchScale);
+    const flightMs = PaceEngine.computeFlightMs(selectedSpeed, pitchScale);
     current = {
       deliveryNo: deliveryIndex + 1,
       speed: selectedSpeed,
@@ -65,6 +124,8 @@
     $("reactionLive").textContent = "5.0s";
     $("timingLive").textContent = "—";
     $("paceLive").textContent = `${selectedSpeed}`;
+
+    renderBallTimeline(null);
 
     $("ball").classList.remove("visible");
     $("ball").style.left = "23%";
@@ -137,6 +198,9 @@
       current.timingError = data.timingError;
     }
     const isMissed = Boolean(data.missed || current.timingError === null || !Number.isFinite(current.timingError));
+    if (isMissed) {
+      renderBallTimeline(0);
+    }
     showDeliveryResult(isMissed, { ...current });
   }
 
@@ -148,10 +212,13 @@
     if (Number.isFinite(hit.flightMs)) {
       current.flightMs = hit.flightMs;
     }
+    const liveRuns = PaceScoring.shotRuns(hit.timingError, current.flightMs);
+    renderBallTimeline(liveRuns);
+
     $("timingLive").textContent = fmtSigned(hit.timingError);
     $("tapButton").disabled = true;
     $("tapButtonText").textContent = "SHOT PLAYED";
-    $("tapButtonSub").textContent = fmtSigned(hit.timingError);
+    $("tapButtonSub").textContent = `${liveRuns} RUN${liveRuns === 1 ? "" : "S"} · ${fmtSigned(hit.timingError)}`;
     $("arenaCaption").textContent = "CONTACT";
     beep(880, 0.04);
     haptic(8);
