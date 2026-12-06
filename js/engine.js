@@ -17,16 +17,29 @@ window.PaceEngine = class PaceEngine {
   }
 
   static computeFlightMs(speed, pitchScale = 2.6) {
-    if (speed >= 150) return 999;
-    const baseFlightMs = (18.44 / (speed / 3.6)) * 1000;
-    const scaled = Math.round(baseFlightMs * pitchScale);
-    if (speed > 120) {
-      const t = Math.min(1, (speed - 120) / 30);
-      const flight120 = Math.round(((18.44 / (120 / 3.6)) * 1000) * pitchScale);
-      const linear150 = Math.round(flight120 - t * (flight120 - 999));
-      return Math.min(scaled, linear150);
+    const table = [
+      { speed: 100, ms: 1500 },
+      { speed: 110, ms: 1350 },
+      { speed: 120, ms: 1200 },
+      { speed: 130, ms: 1100 },
+      { speed: 140, ms: 850 },
+      { speed: 150, ms: 750 }
+    ];
+
+    if (speed <= table[0].speed) return table[0].ms;
+    if (speed >= table[table.length - 1].speed) return table[table.length - 1].ms;
+
+    for (let i = 0; i < table.length - 1; i++) {
+      const a = table[i];
+      const b = table[i + 1];
+      if (speed >= a.speed && speed <= b.speed) {
+        const ratio = (speed - a.speed) / (b.speed - a.speed);
+        return Math.round(a.ms + ratio * (b.ms - a.ms));
+      }
     }
-    return scaled;
+
+    const baseFlightMs = (18.44 / (speed / 3.6)) * 1000;
+    return Math.round(baseFlightMs * pitchScale);
   }
 
   start(speed) {
