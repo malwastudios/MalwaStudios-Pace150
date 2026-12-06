@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f5f2">
+  <meta name="description" content="PACE 150 — test your reaction and shot timing against simulated fast bowling.">
+  <title>PACE 150 — Face the pace</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="wordmark" href="./" aria-label="PACE 150 home"><span class="mark"></span>PACE <span class="wordmark-number">150</span></a>
+      <button class="icon-button" id="soundToggle" aria-label="Toggle sound" title="Toggle sound">SOUND <span id="soundState">OFF</span></button>
+    </header>
+
+    <section class="screen active" id="homeScreen">
+      <div class="eyebrow">THE FAST BOWLING TEST <span class="eyebrow-line"></span></div>
+      <h1>FACE<br><span>THE PACE.</span></h1>
+      <p class="intro">How sharp are your reactions? How precise is your timing? Face five deliveries and find out.</p>
+      <div class="hero-stat">
+        <div><strong>5</strong><span>DELIVERIES</span></div>
+        <div><strong>120–150</strong><span>KM/H SIMULATED</span></div>
+        <div><strong>2</strong><span>SKILLS TESTED</span></div>
+      </div>
+      <div class="speed-picker">
+        <div class="section-label">CHOOSE YOUR PACE</div>
+        <div class="speed-options" role="group" aria-label="Choose bowling speed">
+          <button class="speed-option" data-speed="120">120<span>KM/H</span></button>
+          <button class="speed-option" data-speed="130">130<span>KM/H</span></button>
+          <button class="speed-option selected" data-speed="140">140<span>KM/H</span></button>
+          <button class="speed-option" data-speed="150">150<span>KM/H</span></button>
+        </div>
+      </div>
+      <div class="how-it-works">
+        <div class="how-row"><span class="step-no">01</span><span><b>REACTION</b> — tap when the ball is released.</span></div>
+        <div class="how-row"><span class="step-no">02</span><span><b>TIMING</b> — tap again as it reaches the bat.</span></div>
+      </div>
+      <button class="primary-button" id="startButton">TAKE THE CHALLENGE <span>↗</span></button>
+      <p class="fine-print">A simulated skill challenge. Not a measure of professional batting ability.</p>
+    </section>
+
+    <section class="screen" id="gameScreen" aria-live="polite">
+      <div class="game-topline">
+        <div><div class="section-label">YOUR INNINGS</div><div class="delivery-count"><span id="deliveryNumber">01</span><span class="muted"> / 05</span></div></div>
+        <div class="speed-badge"><span id="activeSpeed">140</span><small>KM/H</small></div>
+      </div>
+      <div class="progress-track"><div id="progressFill"></div></div>
+      <div class="phase-label" id="phaseLabel">GET READY</div>
+      <div class="arena" id="arena">
+        <div class="pitch-lines"><span></span><span></span><span></span></div>
+        <div class="stumps bowler-stumps"><i></i><i></i><i></i></div>
+        <div class="bowler-figure" id="bowler"><span class="bowler-head"></span><span class="bowler-body"></span><span class="bowler-arm"></span></div>
+        <div class="ball" id="ball"></div>
+        <div class="bat-mark"><span></span><span></span><span></span></div>
+        <div class="stumps batter-stumps"><i></i><i></i><i></i></div>
+        <div class="release-flash" id="releaseFlash"></div>
+        <div class="arena-caption" id="arenaCaption">WATCH THE BOWLER</div>
+      </div>
+      <div class="instruction" id="instruction">Wait for the bowler to release the ball.</div>
+      <div class="tap-zone">
+        <button class="tap-button" id="tapButton" disabled><span id="tapButtonText">WAIT</span><small id="tapButtonSub">GET READY</small></button>
+      </div>
+      <div class="live-metrics">
+        <div><span>REACTION</span><strong id="reactionLive">—</strong></div>
+        <div><span>SHOT TIMING</span><strong id="timingLive">—</strong></div>
+        <div><span>PACE</span><strong id="paceLive">—</strong></div>
+      </div>
+      <button class="text-button quit-button" id="quitButton">END CHALLENGE</button>
+    </section>
+
+    <section class="screen" id="deliveryScreen">
+      <div class="eyebrow">DELIVERY RESULT <span class="eyebrow-line"></span></div>
+      <div class="delivery-result-head"><span class="result-index" id="resultIndex">01 / 05</span><span class="result-pace" id="resultPace">140 KM/H</span></div>
+      <h2 id="deliveryGrade">WELL PLAYED.</h2>
+      <p class="result-summary" id="deliverySummary">A solid response to the delivery.</p>
+      <div class="result-grid">
+        <div class="result-card"><span>REACTION TIME</span><strong id="reactionResult">—</strong><small id="reactionGrade">—</small></div>
+        <div class="result-card"><span>SHOT TIMING</span><strong id="timingResult">—</strong><small id="timingGrade">—</small></div>
+      </div>
+      <div class="timing-scale">
+        <div class="scale-header"><span>SHOT CONTACT WINDOW</span><span id="timingOffset">—</span></div>
+        <div class="scale-track"><div class="scale-center"></div><div class="scale-dot" id="scaleDot"></div></div>
+        <div class="scale-labels"><span>EARLY</span><span>IDEAL</span><span>LATE</span></div>
+      </div>
+      <button class="primary-button" id="nextButton">NEXT DELIVERY <span>↗</span></button>
+    </section>
+
+    <section class="screen" id="summaryScreen">
+      <div class="eyebrow">INNINGS COMPLETE <span class="eyebrow-line"></span></div>
+      <h2 class="summary-title">YOU FACED<br><span>THE PACE.</span></h2>
+      <div class="overall-score"><strong id="overallScore">—</strong><span>PACE SCORE <small>/ 100</small></span></div>
+      <div class="summary-stats">
+        <div><span>AVG. REACTION</span><strong id="avgReaction">—</strong></div>
+        <div><span>AVG. TIMING ERROR</span><strong id="avgTiming">—</strong></div>
+        <div><span>BEST DELIVERY</span><strong id="bestDelivery">—</strong></div>
+        <div><span>PACE FACED</span><strong id="summaryPace">—</strong></div>
+      </div>
+      <div class="verdict" id="verdict">A promising innings.</div>
+      <div class="summary-actions">
+        <button class="primary-button" id="shareButton">SHARE YOUR SCORE <span>↗</span></button>
+        <button class="secondary-button" id="retryButton">PLAY AGAIN</button>
+      </div>
+      <p class="fine-print">Scores are generated from this browser simulation. Device latency and display refresh can affect results.</p>
+    </section>
+
+    <footer class="footer"><span>PACE 150</span><span>SIMULATED FAST-BOWLING CHALLENGE</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="js/scoring.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

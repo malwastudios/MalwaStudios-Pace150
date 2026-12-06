@@ -1,0 +1,19 @@
+{
+  "name": "PACE 150 \u2014 Face the Pace",
+  "short_name": "PACE 150",
+  "description": "A simulated fast-bowling reaction and shot-timing challenge.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f2",
+  "theme_color": "#f5f5f2",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
