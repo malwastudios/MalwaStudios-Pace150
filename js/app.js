@@ -128,8 +128,8 @@
     renderBallTimeline(null);
 
     $("ball").classList.remove("visible");
-    $("ball").style.left = "23%";
-    $("ball").style.top = "45%";
+    $("ball").style.left = "26%";
+    $("ball").style.top = "34%";
 
     $("tapButton").disabled = true;
     $("tapButtonText").textContent = "WAIT";
@@ -183,8 +183,17 @@
 
   function moveBall(progress) {
     $("ball").classList.add("visible");
-    const x = 23 + (progress * 66);
-    const y = 45 + (Math.sin(progress * Math.PI) * 10);
+    const x = 26 + (progress * 63);
+    // Start high near bowler (34%), tip on pitch earlier toward mid-pitch (progress ~0.42), then rise toward bat (42%)
+    const tipPoint = 0.42;
+    let y;
+    if (progress <= tipPoint) {
+      const t = progress / tipPoint;
+      y = 34 + (52 - 34) * (t * t);
+    } else {
+      const t = (progress - tipPoint) / (1 - tipPoint);
+      y = 52 + (42 - 52) * t;
+    }
     $("ball").style.left = `${x}%`;
     $("ball").style.top = `${y}%`;
   }
@@ -331,7 +340,9 @@
   });
   document.querySelectorAll(".speed-option").forEach((btn) => {
     btn.addEventListener("click", () => {
-      selectedSpeed = Number(btn.dataset.speed);
+      const speedAttr = btn.dataset.speed;
+      if (!speedAttr) return;
+      selectedSpeed = Number(speedAttr);
       document.querySelectorAll(".speed-option").forEach((b) => b.classList.toggle("selected", b === btn));
     });
   });
