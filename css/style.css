@@ -132,10 +132,11 @@ h1 {
 }
 
 .speed-option {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 14px 12px;
+  padding: 14px 10px;
   text-align: center;
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -145,18 +146,52 @@ h1 {
   display: block;
   font-size: 1.35rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--ink);
 }
 
 .speed-option span {
+  display: block;
   font-size: 0.68rem;
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.06em;
+  margin-top: 2px;
 }
 
 .speed-option.selected {
   border-color: var(--ink);
   background: var(--surface-muted);
+}
+
+.mode-card {
+  padding-top: 22px;
+}
+
+.mode-card strong {
+  font-size: 0.86rem;
+  letter-spacing: 0.03em;
+}
+
+.mode-card span:not(.mode-badge) {
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+}
+
+.mode-badge {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.6rem !important;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink) !important;
+}
+
+.support-card {
+  border-style: dashed;
 }
 
 .rules-strip {
@@ -269,7 +304,6 @@ h1 {
   transition: width 0.2s ease;
 }
 
-/* Compact 12-Ball Strip: Score on top, Ball # below */
 .ball-timeline {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -439,7 +473,7 @@ h1 {
 .bat-zone {
   position: absolute;
   left: 70%;
-  top: 40%;
+  top: 35%;
   width: 7px;
   height: 36px;
   background: #8c735b;
@@ -450,7 +484,7 @@ h1 {
 .ball {
   position: absolute;
   left: 23%;
-  top: 45%;
+  top: 48%;
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -713,6 +747,10 @@ h1 {
   .ball-timeline {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 5px;
+  }
+
+  .mode-card strong {
+    font-size: 0.76rem;
   }
 
   .rules-strip,
