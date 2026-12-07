@@ -163,6 +163,7 @@ h1 {
   background: var(--surface-muted);
 }
 
+/* Row 3 Cards */
 .mode-card {
   padding-top: 22px;
 }
@@ -173,8 +174,9 @@ h1 {
 }
 
 .mode-card span:not(.mode-badge) {
-  font-size: 0.6rem;
-  letter-spacing: 0.04em;
+  font-size: 0.56rem;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
 }
 
 .mode-badge {
@@ -182,7 +184,7 @@ h1 {
   top: 6px;
   right: 8px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.6rem !important;
+  font-size: 0.58rem !important;
   font-weight: 800;
   padding: 1px 6px;
   border-radius: 999px;
@@ -269,7 +271,7 @@ h1 {
 
 .live-total-value {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.1;
   color: var(--ink);
@@ -309,6 +311,14 @@ h1 {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 4px;
   margin: 10px 0 14px;
+}
+
+.ball-timeline.six-balls {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.ball-timeline.thirty-balls {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
 }
 
 .ball-chip {
@@ -483,8 +493,8 @@ h1 {
 
 .ball {
   position: absolute;
-  left: 23%;
-  top: 48%;
+  left: 26%;
+  top: 34%;
   width: 12px;
   height: 12px;
   border-radius: 50%;
