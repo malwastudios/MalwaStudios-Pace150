@@ -38,29 +38,46 @@
           <span class="micro-value">100–150 KM/H</span>
         </div>
         <div class="speed-grid" role="group" aria-label="Bowling speed in km/h">
-          <button type="button" class="speed-option" data-speed="100">
+          <button type="button" class="speed-option" data-mode="standard" data-speed="100">
             <strong>100</strong>
             <span>KM/H</span>
           </button>
-          <button type="button" class="speed-option" data-speed="110">
+          <button type="button" class="speed-option" data-mode="standard" data-speed="110">
             <strong>110</strong>
             <span>KM/H</span>
           </button>
-          <button type="button" class="speed-option selected" data-speed="120">
+          <button type="button" class="speed-option selected" data-mode="standard" data-speed="120">
             <strong>120</strong>
             <span>KM/H</span>
           </button>
-          <button type="button" class="speed-option" data-speed="130">
+          <button type="button" class="speed-option" data-mode="standard" data-speed="130">
             <strong>130</strong>
             <span>KM/H</span>
           </button>
-          <button type="button" class="speed-option" data-speed="140">
+          <button type="button" class="speed-option" data-mode="standard" data-speed="140">
             <strong>140</strong>
             <span>KM/H</span>
           </button>
-          <button type="button" class="speed-option" data-speed="150">
+          <button type="button" class="speed-option" data-mode="standard" data-speed="150">
             <strong>150</strong>
             <span>KM/H</span>
+          </button>
+
+          <!-- Row 3: Death Match, Death Over, Support -->
+          <button type="button" class="speed-option mode-card" data-mode="death_match">
+            <span class="mode-badge" id="badge-death_match">₹29</span>
+            <strong>DEATH MATCH</strong>
+            <span>5 OVER MATCH</span>
+          </button>
+          <button type="button" class="speed-option mode-card" data-mode="death_over">
+            <span class="mode-badge" id="badge-death_over">₹19</span>
+            <strong>DEATH OVER</strong>
+            <span>CHASE A TARGET · WIN 1 DEATH MATCH CREDIT</span>
+          </button>
+          <button type="button" class="speed-option mode-card support-card" data-mode="support">
+            <span class="mode-badge">ANY AMOUNT</span>
+            <strong>SUPPORT</strong>
+            <span>THANK THE CREATOR</span>
           </button>
         </div>
       </div>
@@ -76,12 +93,12 @@
         </div>
         <div>
           <span class="micro-label">FORMAT</span>
-          <p>2 overs (12 deliveries)</p>
+          <p id="ruleFormat">2 overs (12 deliveries)</p>
         </div>
       </div>
 
       <button id="startButton" class="primary-btn" type="button">
-        START 2-OVER SPELL
+        <span id="startButtonLabel">START 2-OVER SPELL</span>
         <span aria-hidden="true">→</span>
       </button>
     </section>
@@ -90,13 +107,13 @@
     <section id="gameScreen" class="screen" aria-label="Active delivery">
       <div class="innings-bar">
         <div>
-          <span class="micro-label">YOUR INNINGS (2 OVERS)</span>
-          <div class="delivery-counter"><span id="deliveryNumber">01</span> <span class="muted">/ 12</span></div>
+          <span id="inningsEyebrow" class="micro-label">YOUR INNINGS (2 OVERS)</span>
+          <div class="delivery-counter"><span id="deliveryNumber">01</span> <span class="muted" id="deliveryTotalLabel">/ 12</span></div>
         </div>
         <div class="innings-right">
           <div class="live-total-box">
-            <span class="micro-label">TOTAL</span>
-            <div class="live-total-value"><span id="liveTotalRuns">0</span> <span class="unit">RUNS</span></div>
+            <span id="totalBoxLabel" class="micro-label">TOTAL</span>
+            <div class="live-total-value"><span id="liveTotalRuns">0</span> <span class="unit" id="liveTotalUnit">RUNS</span></div>
           </div>
           <div class="speed-badge"><span id="activeSpeed">120</span> <span class="unit">KM/H</span></div>
         </div>
@@ -199,9 +216,9 @@
     </section>
 
     <!-- SCREEN 4: SUMMARY -->
-    <section id="summaryScreen" class="screen" aria-label="2-over summary">
+    <section id="summaryScreen" class="screen" aria-label="Innings summary">
       <div class="result-top">
-        <span class="micro-label">2-OVER INNINGS SUMMARY</span>
+        <span id="summaryEyebrow" class="micro-label">2-OVER INNINGS SUMMARY</span>
         <span class="pill-outline" id="summaryPace">120 KM/H</span>
       </div>
 
@@ -214,6 +231,7 @@
         <div class="metric-card">
           <span class="micro-label">TOTAL RUNS</span>
           <strong id="totalRuns">0</strong>
+          <span id="targetStatusNote" class="metric-note" hidden>—</span>
         </div>
         <div class="metric-card">
           <span class="micro-label">FOURS / SIXES</span>

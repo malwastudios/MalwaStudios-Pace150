@@ -1,9 +1,22 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const screens = ["homeScreen", "gameScreen", "deliveryScreen", "summaryScreen"];
-  const totalDeliveries = 12; // 2 overs = 12 balls
+  const SPEEDS = [100, 110, 120, 130, 140, 150];
   const pitchScale = 2.6;
-  let selectedSpeed = 120, deliveryIndex = 0, results = [], current = null, soundOn = false, audioCtx = null, engine = null;
+
+  let deathMatchCredits = 0;
+  let selectedMode = "standard"; // "standard" | "death_match" | "death_over"
+  let selectedSpeed = 120;
+  let activeBallSpeed = 120;
+  let totalDeliveries = 12;
+  let deathMatchOverSpeeds = [];
+  let deathOverTarget = null;
+  let deliveryIndex = 0;
+  let results = [];
+  let current = null;
+  let soundOn = false;
+  let audioCtx = null;
+  let engine = null;
 
   function show(id) {
     screens.forEach((s) => $(s).classList.toggle("active", s === id));
@@ -22,7 +35,7 @@
     const t = $("toast");
     t.textContent = message;
     t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 1800);
+    setTimeout(() => t.classList.remove("show"), 2000);
   }
 
   function haptic(ms = 12) {
@@ -44,6 +57,44 @@
     } catch (e) {}
   }
 
+  function pickFiveDistinctSpeeds() {
+    const pool = [...SPEEDS];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, 5);
+  }
+
+  function pickDeathOverTarget() {
+    // Random integer between 16 and 25 inclusive
+    return 16 + Math.floor(Math.random() * 10);
+  }
+
+  function updateHomeSelectionUI() {
+    const dmBadge = $("badge-death_match");
+    if (dmBadge) {
+      dmBadge.textContent = deathMatchCredits > 0 ? `${deathMatchCredits} CREDIT` : "₹29";
+    }
+
+    const formatEl = $("ruleFormat");
+    const labelEl = $("startButtonLabel");
+    if (selectedMode === "death_match") {
+      if (formatEl) formatEl.textContent = "5 overs · Speed Mania (1 speed/over)";
+      if (labelEl) {
+        labelEl.textContent = deathMatchCredits > 0
+          ? `START DEATH MATCH (${deathMatchCredits} CREDIT)`
+          : "START DEATH MATCH";
+      }
+    } else if (selectedMode === "death_over") {
+      if (formatEl) formatEl.textContent = "Chase a target (16–25) · Win 1 Death Match credit";
+      if (labelEl) labelEl.textContent = "START DEATH OVER";
+    } else {
+      if (formatEl) formatEl.textContent = "2 overs (12 deliveries)";
+      if (labelEl) labelEl.textContent = "START 2-OVER SPELL";
+    }
+  }
+
   function computeTotalRuns(pendingRuns = 0) {
     const completedRuns = results.reduce(
       (sum, x) => sum + (Number.isFinite(x.runs) ? x.runs : PaceScoring.shotRuns(x.timingError, x.flightMs)),
@@ -52,9 +103,30 @@
     return completedRuns + pendingRuns;
   }
 
+  function updateLiveRunsHeader(pendingRuns = 0) {
+    const total = computeTotalRuns(pendingRuns);
+    const totalEl = $("liveTotalRuns");
+    const boxLabel = $("totalBoxLabel");
+    const unitEl = $("liveTotalUnit");
+
+    if (selectedMode === "death_over" && deathOverTarget !== null) {
+      const need = Math.max(0, deathOverTarget - total);
+      if (boxLabel) boxLabel.textContent = `TARGET ${deathOverTarget}`;
+      if (totalEl) totalEl.textContent = total;
+      if (unitEl) unitEl.textContent = need > 0 ? `· NEED ${need}` : "· CHASED!";
+    } else {
+      if (boxLabel) boxLabel.textContent = "TOTAL";
+      if (totalEl) totalEl.textContent = total;
+      if (unitEl) unitEl.textContent = "RUNS";
+    }
+  }
+
   function renderBallTimeline(pendingCurrentRuns = null) {
     const container = $("ballTimeline");
     if (!container) return;
+
+    container.classList.toggle("six-balls", totalDeliveries === 6);
+    container.classList.toggle("thirty-balls", totalDeliveries === 30);
 
     const chips = [];
     for (let i = 0; i < totalDeliveries; i++) {
@@ -97,33 +169,74 @@
     }
 
     container.innerHTML = chips.join("");
-    const totalEl = $("liveTotalRuns");
-    if (totalEl) {
-      totalEl.textContent = computeTotalRuns(pendingCurrentRuns ?? 0);
-    }
+    updateLiveRunsHeader(pendingCurrentRuns ?? 0);
   }
 
   function resetGame() {
     deliveryIndex = 0;
     results = [];
+    deathOverTarget = null;
+    deathMatchOverSpeeds = [];
+
+    if (selectedMode === "death_match") {
+      if (deathMatchCredits > 0) {
+        deathMatchCredits -= 1;
+        updateHomeSelectionUI();
+      }
+      totalDeliveries = 30;
+      deathMatchOverSpeeds = pickFiveDistinctSpeeds();
+    } else if (selectedMode === "death_over") {
+      totalDeliveries = 6;
+      deathOverTarget = pickDeathOverTarget();
+    } else {
+      totalDeliveries = 12;
+    }
+
+    const eyebrow = $("inningsEyebrow");
+    const totalLabel = $("deliveryTotalLabel");
+    if (eyebrow) {
+      if (selectedMode === "death_match") {
+        eyebrow.textContent = "DEATH MATCH · SPEED MANIA (5 OVERS)";
+      } else if (selectedMode === "death_over") {
+        eyebrow.textContent = `DEATH OVER · TARGET ${deathOverTarget} IN 6 BALLS`;
+      } else {
+        eyebrow.textContent = "YOUR INNINGS (2 OVERS)";
+      }
+    }
+    if (totalLabel) {
+      totalLabel.textContent = `/ ${String(totalDeliveries).padStart(2, "0")}`;
+    }
+
     startDelivery();
   }
 
+  function resolveBallSpeed() {
+    if (selectedMode === "death_match") {
+      const overIdx = Math.min(4, Math.floor(deliveryIndex / 6));
+      return deathMatchOverSpeeds[overIdx] ?? 120;
+    }
+    if (selectedMode === "death_over") {
+      return SPEEDS[Math.floor(Math.random() * SPEEDS.length)];
+    }
+    return selectedSpeed;
+  }
+
   function startDelivery() {
-    const flightMs = PaceEngine.computeFlightMs(selectedSpeed, pitchScale);
+    activeBallSpeed = resolveBallSpeed();
+    const flightMs = PaceEngine.computeFlightMs(activeBallSpeed, pitchScale);
     current = {
       deliveryNo: deliveryIndex + 1,
-      speed: selectedSpeed,
+      speed: activeBallSpeed,
       reactionMs: null,
       timingError: null,
       flightMs
     };
     $("deliveryNumber").textContent = String(deliveryIndex + 1).padStart(2, "0");
-    $("activeSpeed").textContent = selectedSpeed;
+    $("activeSpeed").textContent = activeBallSpeed;
     $("progressFill").style.width = `${((deliveryIndex + 1) / totalDeliveries) * 100}%`;
     $("reactionLive").textContent = "5.0s";
     $("timingLive").textContent = "—";
-    $("paceLive").textContent = `${selectedSpeed}`;
+    $("paceLive").textContent = `${activeBallSpeed}`;
 
     renderBallTimeline(null);
 
@@ -136,7 +249,15 @@
     $("tapButtonSub").textContent = "THROW IN 5.0s";
     $("phaseLabel").textContent = "5.0s";
     $("arenaCaption").textContent = "BALL THROWS IN 5.0s";
-    $("instruction").textContent = "5s timer running — ball throws at 0.0s, then tap once at the bat.";
+
+    if (selectedMode === "death_over") {
+      $("instruction").textContent = `Chase ${deathOverTarget} in 6 balls (random pace) — tap once at the bat.`;
+    } else if (selectedMode === "death_match") {
+      const overNo = Math.floor(deliveryIndex / 6) + 1;
+      $("instruction").textContent = `Speed Mania · Over ${overNo}/5 at ${activeBallSpeed} km/h — tap once at the bat.`;
+    } else {
+      $("instruction").textContent = "5s timer running — ball throws at 0.0s, then tap once at the bat.";
+    }
 
     show("gameScreen");
     engine = new PaceEngine({
@@ -146,7 +267,7 @@
       onBallProgress: moveBall,
       onComplete: flightComplete
     });
-    engine.start(selectedSpeed);
+    engine.start(activeBallSpeed);
   }
 
   function updateCountdown(remainingSec) {
@@ -184,7 +305,6 @@
   function moveBall(progress) {
     $("ball").classList.add("visible");
     const x = 26 + (progress * 63);
-    // Start high near bowler (34%), tip on pitch earlier toward mid-pitch (progress ~0.42), then rise toward bat (42%)
     const tipPoint = 0.42;
     let y;
     if (progress <= tipPoint) {
@@ -235,7 +355,7 @@
 
   function showDeliveryResult(missed = false, deliveryData = current) {
     $("resultIndex").textContent = `${String(deliveryIndex + 1).padStart(2, "0")} / ${String(totalDeliveries).padStart(2, "0")}`;
-    $("resultPace").textContent = `${selectedSpeed} KM/H`;
+    $("resultPace").textContent = `${deliveryData.speed} KM/H`;
 
     const reaction = deliveryData.reactionMs;
     const timing = missed ? null : deliveryData.timingError;
@@ -283,6 +403,8 @@
       : { score: 0, deliveryNo: null };
 
     const bestNumLabel = best.deliveryNo ? `#${String(best.deliveryNo).padStart(2, "0")}` : "—";
+    const summaryLabel = $("summaryEyebrow");
+    const targetNote = $("targetStatusNote");
 
     $("overallScore").textContent = score;
     $("totalRuns").textContent = totalRuns;
@@ -291,18 +413,66 @@
     $("bestDeliveryNumber").textContent = bestNumLabel;
     $("avgTiming").textContent = fmt(avgT);
     $("bestDelivery").textContent = best.deliveryNo ? `${best.score}/100 (${bestNumLabel})` : `${best.score}/100`;
-    $("summaryPace").textContent = `${selectedSpeed} KM/H`;
-    $("verdict").textContent = score >= 90
-      ? "Exceptional 2-over spell. Your timing was consistently sharp."
-      : score >= 75
-        ? "Strong 2 overs. You're reading the 5s throw and finding your timing."
-        : score >= 55
-          ? "Good effort across 12 balls. A little more practice could sharpen your timing."
-          : "Fast bowling is tough over 2 overs. Reset, focus and take on another spell.";
+
+    if (selectedMode === "death_over" && deathOverTarget !== null) {
+      const won = totalRuns >= deathOverTarget;
+      if (won) {
+        deathMatchCredits += 1;
+      }
+      updateHomeSelectionUI();
+
+      if (summaryLabel) {
+        summaryLabel.textContent = won
+          ? `DEATH OVER · TARGET ${deathOverTarget} · +1 DEATH MATCH`
+          : `DEATH OVER · TARGET ${deathOverTarget}`;
+      }
+      $("summaryPace").textContent = `TARGET ${deathOverTarget}`;
+      if (targetNote) {
+        targetNote.hidden = false;
+        targetNote.textContent = won
+          ? `TARGET CHASED (${totalRuns}/${deathOverTarget}) · +1 DM CREDIT`
+          : `SHORT BY ${deathOverTarget - totalRuns} (TARGET ${deathOverTarget})`;
+      }
+      $("verdict").textContent = won
+        ? `Target chased! You scored ${totalRuns}/${deathOverTarget} and won 1 Death Match credit.`
+        : `You scored ${totalRuns}/${deathOverTarget} in 6 balls. Target not chased—no Death Match credit awarded.`;
+      if (won) {
+        toast("Won 1 Death Match credit!");
+      }
+    } else if (selectedMode === "death_match") {
+      if (summaryLabel) summaryLabel.textContent = "DEATH MATCH · SPEED MANIA SUMMARY";
+      $("summaryPace").textContent = "SPEED MANIA";
+      if (targetNote) targetNote.hidden = true;
+      $("verdict").textContent = score >= 90
+        ? "Sharp timing across all 5 Speed Mania overs."
+        : score >= 75
+          ? "Solid 5-over Speed Mania spell against changing speeds."
+          : "Changing pace every over tests timing—give Speed Mania another run.";
+    } else {
+      if (summaryLabel) summaryLabel.textContent = "2-OVER INNINGS SUMMARY";
+      $("summaryPace").textContent = `${selectedSpeed} KM/H`;
+      if (targetNote) targetNote.hidden = true;
+      $("verdict").textContent = score >= 90
+        ? "Exceptional 2-over spell. Your timing was consistently sharp."
+        : score >= 75
+          ? "Strong 2 overs. You're reading the 5s throw and finding your timing."
+          : score >= 55
+            ? "Good effort across 12 balls. A little more practice could sharpen your timing."
+            : "Fast bowling is tough over 2 overs. Reset, focus and take on another spell.";
+    }
 
     try {
       const history = JSON.parse(localStorage.getItem("pace150_history") || "[]");
-      history.unshift({ date: Date.now(), score, runs: totalRuns, fours: totalFours, sixes: totalSixes, speed: selectedSpeed });
+      history.unshift({
+        date: Date.now(),
+        mode: selectedMode,
+        score,
+        runs: totalRuns,
+        fours: totalFours,
+        sixes: totalSixes,
+        target: deathOverTarget,
+        speed: selectedMode === "standard" ? selectedSpeed : "random"
+      });
       localStorage.setItem("pace150_history", JSON.stringify(history.slice(0, 20)));
     } catch (e) {}
     show("summaryScreen");
@@ -315,7 +485,12 @@
     const sixes = $("totalSixes").textContent;
     const best = $("bestDelivery").textContent;
     const avgT = $("avgTiming").textContent;
-    const text = `I scored ${score}/100 (${runs} runs, ${fours}x4, ${sixes}x6) in PACE 150 — 2 overs at ${selectedSpeed} km/h. Best delivery: ${best}. Avg timing error: ${avgT}. Can you beat me?`;
+    const modeDesc = selectedMode === "death_match"
+      ? "Death Match (Speed Mania)"
+      : selectedMode === "death_over"
+        ? `Death Over (Target ${deathOverTarget} in 6 balls)`
+        : `2 overs at ${selectedSpeed} km/h`;
+    const text = `I scored ${score}/100 (${runs} runs, ${fours}x4, ${sixes}x6) in PACE 150 — ${modeDesc}. Best delivery: ${best}. Avg timing error: ${avgT}. Can you beat me?`;
     if (navigator.share) {
       navigator.share({ title: "My PACE 150 score", text, url: location.href }).catch(() => {});
     } else if (navigator.clipboard) {
@@ -338,19 +513,30 @@
     engine?.stop();
     showSummary();
   });
+
   document.querySelectorAll(".speed-option").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const speedAttr = btn.dataset.speed;
-      if (!speedAttr) return;
-      selectedSpeed = Number(speedAttr);
+      const mode = btn.dataset.mode || "standard";
+      if (mode === "support") {
+        toast("Support (any amount) — Razorpay coming soon");
+        return;
+      }
+      selectedMode = mode;
+      if (mode === "standard" && btn.dataset.speed) {
+        selectedSpeed = Number(btn.dataset.speed);
+      }
       document.querySelectorAll(".speed-option").forEach((b) => b.classList.toggle("selected", b === btn));
+      updateHomeSelectionUI();
     });
   });
+
   $("soundToggle").addEventListener("click", () => {
     soundOn = !soundOn;
     $("soundState").textContent = soundOn ? "ON" : "OFF";
     if (soundOn) beep(600, 0.06);
   });
+
+  updateHomeSelectionUI();
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));

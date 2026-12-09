@@ -18,12 +18,12 @@ window.PaceEngine = class PaceEngine {
 
   static computeFlightMs(speed, pitchScale = 2.6) {
     const table = [
-      { speed: 100, ms: 1500 },
-      { speed: 110, ms: 1350 },
-      { speed: 120, ms: 1200 },
-      { speed: 130, ms: 1100 },
-      { speed: 140, ms: 850 },
-      { speed: 150, ms: 750 }
+      { speed: 100, ms: 1400 },
+      { speed: 110, ms: 1300 },
+      { speed: 120, ms: 1150 },
+      { speed: 130, ms: 1000 },
+      { speed: 140, ms: 800 },
+      { speed: 150, ms: 700 }
     ];
 
     if (speed <= table[0].speed) return table[0].ms;
