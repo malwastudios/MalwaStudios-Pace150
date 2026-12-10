@@ -77,7 +77,7 @@
           <button type="button" class="speed-option mode-card" data-mode="ninja_over">
             <span class="mode-badge" id="badge-ninja_over">₹17</span>
             <strong>NINJA OVER</strong>
-            <span>12 BALLS · BLIND PACE · CHASE TARGET REWARD</span>
+            <span>12 BALLS · BLIND PACE · CHASE TARGET | WIN CHOICE REWARD</span>
           </button>
 
           <!-- Row 4: Super Ball, Technical Over, Support (last) -->
@@ -89,7 +89,7 @@
           <button type="button" class="speed-option mode-card" data-mode="technical_over">
             <span class="mode-badge" id="badge-technical_over">₹7</span>
             <strong>TECHNICAL OVER</strong>
-            <span>6 BALLS · HIT 6s FOR FREE SUPER BALL</span>
+            <span>6 BALLS · WIN SUPER OVER</span>
           </button>
           <button type="button" class="speed-option mode-card support-card" data-mode="support">
             <span class="mode-badge">ANY AMOUNT</span>
@@ -245,10 +245,13 @@
       </div>
 
       <div id="rewardChoiceBox" class="reward-choice-box" hidden>
-        <span class="micro-label">NINJA OVER REWARD — PICK 1 CREDIT</span>
-        <div class="actions-row">
-          <button id="claimDeathMatchCredit" class="secondary-btn" type="button">+1 DEATH MATCH CREDIT</button>
-          <button id="claimDeathOverCredit" class="secondary-btn" type="button">+1 DEATH OVER CREDIT</button>
+        <span class="micro-label">NINJA OVER CHOICE REWARD — PICK 1 PAID MATCH CREDIT</span>
+        <div class="reward-choice-grid">
+          <button type="button" class="secondary-btn reward-choice-btn" data-reward="death_match">+1 DEATH MATCH</button>
+          <button type="button" class="secondary-btn reward-choice-btn" data-reward="death_over">+1 DEATH OVER</button>
+          <button type="button" class="secondary-btn reward-choice-btn" data-reward="ninja_over">+1 NINJA OVER</button>
+          <button type="button" class="secondary-btn reward-choice-btn" data-reward="super_ball">+1 SUPER BALL</button>
+          <button type="button" class="secondary-btn reward-choice-btn" data-reward="technical_over">+1 TECHNICAL OVER</button>
         </div>
       </div>
 
