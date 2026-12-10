@@ -4,10 +4,22 @@
   const SPEEDS = [100, 110, 120, 130, 140, 150];
   const pitchScale = 2.6;
 
-  let deathMatchCredits = 0;
-  let deathOverCredits = 0;
-  let ninjaOverCredits = 0;
-  let superBallCredits = 0;
+  const PAID_MODES = ["death_match", "death_over", "ninja_over", "super_ball", "technical_over"];
+  const MODE_LABELS = {
+    death_match: "DEATH MATCH",
+    death_over: "DEATH OVER",
+    ninja_over: "NINJA OVER",
+    super_ball: "SUPER BALL",
+    technical_over: "TECHNICAL OVER"
+  };
+
+  let credits = {
+    death_match: 0,
+    death_over: 0,
+    ninja_over: 0,
+    super_ball: 0,
+    technical_over: 0
+  };
   let pendingNinjaOverChoice = false;
 
   let selectedMode = "standard"; // "standard" | "death_match" | "death_over" | "ninja_over" | "super_ball" | "technical_over"
@@ -88,56 +100,53 @@
   }
 
   function updateHomeSelectionUI() {
-    const dmBadge = $("badge-death_match");
-    if (dmBadge) {
-      dmBadge.textContent = deathMatchCredits > 0 ? `${deathMatchCredits} CRED` : "₹29";
-    }
-    const doBadge = $("badge-death_over");
-    if (doBadge) {
-      doBadge.textContent = deathOverCredits > 0 ? `${deathOverCredits} CRED` : "₹19";
-    }
-    const noBadge = $("badge-ninja_over");
-    if (noBadge) {
-      noBadge.textContent = ninjaOverCredits > 0 ? `${ninjaOverCredits} CRED` : "₹17";
-    }
-    const sbBadge = $("badge-super_ball");
-    if (sbBadge) {
-      sbBadge.textContent = superBallCredits > 0 ? `${superBallCredits} CRED` : "₹3";
-    }
+    PAID_MODES.forEach((mode) => {
+      const badge = $(`badge-${mode}`);
+      if (!badge) return;
+      if (credits[mode] > 0) {
+        badge.textContent = `${credits[mode]} CRED`;
+      } else {
+        badge.textContent = badge.dataset.defaultBadge || badge.textContent;
+      }
+    });
 
     const formatEl = $("ruleFormat");
     const labelEl = $("startButtonLabel");
     if (selectedMode === "death_match") {
       if (formatEl) formatEl.textContent = "5 overs · Speed Mania (1 speed/over)";
       if (labelEl) {
-        labelEl.textContent = deathMatchCredits > 0
-          ? `START DEATH MATCH (${deathMatchCredits} CRED)`
+        labelEl.textContent = credits.death_match > 0
+          ? `START DEATH MATCH (${credits.death_match} CRED)`
           : "START DEATH MATCH";
       }
     } else if (selectedMode === "death_over") {
       if (formatEl) formatEl.textContent = "Chase target · Win 1 Death Match credit";
       if (labelEl) {
-        labelEl.textContent = deathOverCredits > 0
-          ? `START DEATH OVER (${deathOverCredits} CRED)`
+        labelEl.textContent = credits.death_over > 0
+          ? `START DEATH OVER (${credits.death_over} CRED)`
           : "START DEATH OVER";
       }
     } else if (selectedMode === "ninja_over") {
-      if (formatEl) formatEl.textContent = "12 balls · Blind pace · Chase target reward";
+      if (formatEl) formatEl.textContent = "12 balls · Blind pace · Chase target | Win choice reward";
       if (labelEl) {
-        labelEl.textContent = ninjaOverCredits > 0
-          ? `START NINJA OVER (${ninjaOverCredits} CRED)`
+        labelEl.textContent = credits.ninja_over > 0
+          ? `START NINJA OVER (${credits.ninja_over} CRED)`
           : "START NINJA OVER";
       }
     } else if (selectedMode === "super_ball") {
       if (formatEl) formatEl.textContent = "1 ball · Any pace · Hit 6 for Ninja Over credit";
       if (labelEl) {
-        labelEl.textContent = superBallCredits > 0
-          ? `START SUPER BALL (${superBallCredits} CRED)`
+        labelEl.textContent = credits.super_ball > 0
+          ? `START SUPER BALL (${credits.super_ball} CRED)`
           : "START SUPER BALL";
       }
     } else if (selectedMode === "technical_over") {
-      if (formatEl) formatEl.textContent = "6 balls · Hit 6s for free Super Ball";
-      if (labelEl) labelEl.textContent = "START TECHNICAL OVER";
+      if (formatEl) formatEl.textContent = "6 balls · WIN SUPER BALL";
+      if (labelEl) {
+        labelEl.textContent = credits.technical_over > 0
+          ? `START TECHNICAL OVER (${credits.technical_over} CRED)`
+          : "START TECHNICAL OVER";
+      }
     } else {
       if (formatEl) formatEl.textContent = "2 overs (12 deliveries)";
       if (labelEl) labelEl.textContent = "START 2-OVER SPELL";
@@ -253,32 +262,21 @@
     deathMatchOverSpeeds = [];
     pendingNinjaOverChoice = false;
 
+    if (PAID_MODES.includes(selectedMode) && credits[selectedMode] > 0) {
+      credits[selectedMode] -= 1;
+      updateHomeSelectionUI();
+    }
+
     if (selectedMode === "death_match") {
-      if (deathMatchCredits > 0) {
-        deathMatchCredits -= 1;
-        updateHomeSelectionUI();
-      }
       totalDeliveries = 30;
       deathMatchOverSpeeds = pickFiveDistinctSpeeds();
     } else if (selectedMode === "death_over") {
-      if (deathOverCredits > 0) {
-        deathOverCredits -= 1;
-        updateHomeSelectionUI();
-      }
       totalDeliveries = 6;
       deathOverTarget = pickTarget16To25();
     } else if (selectedMode === "ninja_over") {
-      if (ninjaOverCredits > 0) {
-        ninjaOverCredits -= 1;
-        updateHomeSelectionUI();
-      }
       totalDeliveries = 12;
       ninjaOverTarget = pickTarget16To25();
     } else if (selectedMode === "super_ball") {
-      if (superBallCredits > 0) {
-        superBallCredits -= 1;
-        updateHomeSelectionUI();
-      }
       totalDeliveries = 1;
     } else if (selectedMode === "technical_over") {
       totalDeliveries = 6;
@@ -519,8 +517,7 @@
     const summaryLabel = $("summaryEyebrow");
     const targetNote = $("targetStatusNote");
     const rewardBox = $("rewardChoiceBox");
-    const dmBtn = $("claimDeathMatchCredit");
-    const doBtn = $("claimDeathOverCredit");
+    const rewardBtns = document.querySelectorAll(".reward-choice-btn");
 
     $("overallScore").textContent = score;
     $("totalRuns").textContent = totalRuns;
@@ -531,13 +528,12 @@
     $("bestDelivery").textContent = best.deliveryNo ? `${best.score}/100 (${bestNumLabel})` : `${best.score}/100`;
 
     if (rewardBox) rewardBox.hidden = true;
-    if (dmBtn) dmBtn.disabled = false;
-    if (doBtn) doBtn.disabled = false;
+    rewardBtns.forEach((b) => { b.disabled = false; });
 
     if (selectedMode === "death_over" && deathOverTarget !== null) {
       const won = totalRuns >= deathOverTarget;
       if (won) {
-        deathMatchCredits += 1;
+        credits.death_match += 1;
         updateHomeSelectionUI();
       }
 
@@ -563,7 +559,7 @@
 
       if (summaryLabel) {
         summaryLabel.textContent = won
-          ? `NINJA OVER · TARGET ${ninjaOverTarget} · PICK 1 CREDIT`
+          ? `NINJA OVER · TARGET ${ninjaOverTarget} · CHOICE REWARD`
           : `NINJA OVER · TARGET ${ninjaOverTarget}`;
       }
       $("summaryPace").textContent = `TARGET ${ninjaOverTarget}`;
@@ -574,16 +570,16 @@
           : `SHORT BY ${ninjaOverTarget - totalRuns} (TARGET ${ninjaOverTarget})`;
       }
       $("verdict").textContent = won
-        ? `Target chased! You scored ${totalRuns}/${ninjaOverTarget} in 12 balls. Pick 1 Death Match or Death Over credit.`
+        ? `Target chased! You scored ${totalRuns}/${ninjaOverTarget} in 12 balls. Pick 1 paid match credit.`
         : `You scored ${totalRuns}/${ninjaOverTarget} in 12 balls. Target not chased.`;
       if (won && rewardBox) {
         rewardBox.hidden = false;
-        toast("Target chased! Pick 1 credit below");
+        toast("Target chased! Pick 1 match credit below");
       }
     } else if (selectedMode === "super_ball") {
       const hitSix = totalRuns === 6;
       if (hitSix) {
-        ninjaOverCredits += 1;
+        credits.ninja_over += 1;
         updateHomeSelectionUI();
       }
       if (summaryLabel) summaryLabel.textContent = hitSix ? "SUPER BALL · HIT 6 · +1 NINJA OVER CREDIT" : "SUPER BALL SUMMARY";
@@ -599,7 +595,7 @@
     } else if (selectedMode === "technical_over" && techSixesTarget !== null) {
       const won = totalSixes >= techSixesTarget;
       if (won) {
-        superBallCredits += 1;
+        credits.super_ball += 1;
         updateHomeSelectionUI();
       }
       if (summaryLabel) {
@@ -657,19 +653,13 @@
     show("summaryScreen");
   }
 
-  function claimNinjaOverReward(type) {
-    if (!pendingNinjaOverChoice) return;
+  function claimNinjaOverReward(rewardMode) {
+    if (!pendingNinjaOverChoice || !PAID_MODES.includes(rewardMode)) return;
     pendingNinjaOverChoice = false;
-    if (type === "death_match") {
-      deathMatchCredits += 1;
-      toast("+1 Death Match credit added");
-    } else {
-      deathOverCredits += 1;
-      toast("+1 Death Over credit added");
-    }
+    credits[rewardMode] += 1;
     updateHomeSelectionUI();
-    if ($("claimDeathMatchCredit")) $("claimDeathMatchCredit").disabled = true;
-    if ($("claimDeathOverCredit")) $("claimDeathOverCredit").disabled = true;
+    toast(`+1 ${MODE_LABELS[rewardMode]} credit added`);
+    document.querySelectorAll(".reward-choice-btn").forEach((b) => { b.disabled = true; });
   }
 
   function share() {
@@ -700,6 +690,10 @@
     }
   }
 
+  document.querySelectorAll(".mode-badge[id^='badge-']").forEach((badge) => {
+    badge.dataset.defaultBadge = badge.textContent;
+  });
+
   $("startButton").addEventListener("click", resetGame);
   $("tapButton").addEventListener("click", tap);
   $("tapButton").addEventListener("touchstart", (e) => {
@@ -709,8 +703,9 @@
   $("nextButton").addEventListener("click", next);
   $("retryButton").addEventListener("click", () => show("homeScreen"));
   $("shareButton").addEventListener("click", share);
-  $("claimDeathMatchCredit")?.addEventListener("click", () => claimNinjaOverReward("death_match"));
-  $("claimDeathOverCredit")?.addEventListener("click", () => claimNinjaOverReward("death_over"));
+  document.querySelectorAll(".reward-choice-btn").forEach((btn) => {
+    btn.addEventListener("click", () => claimNinjaOverReward(btn.dataset.reward));
+  });
   $("quitButton").addEventListener("click", () => {
     engine?.stop();
     showSummary();
