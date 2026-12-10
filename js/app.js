@@ -707,7 +707,7 @@
     tap();
   }, { passive: false });
   $("nextButton").addEventListener("click", next);
-  $("retryButton").addEventListener("click", resetGame);
+  $("retryButton").addEventListener("click", () => show("homeScreen"));
   $("shareButton").addEventListener("click", share);
   $("claimDeathMatchCredit")?.addEventListener("click", () => claimNinjaOverReward("death_match"));
   $("claimDeathOverCredit")?.addEventListener("click", () => claimNinjaOverReward("death_over"));
