@@ -63,7 +63,7 @@
             <span>KM/H</span>
           </button>
 
-          <!-- Row 3: Death Match, Death Over, Support -->
+          <!-- Row 3: Death Match, Death Over, Ninja Over -->
           <button type="button" class="speed-option mode-card" data-mode="death_match">
             <span class="mode-badge" id="badge-death_match">₹29</span>
             <strong>DEATH MATCH</strong>
@@ -72,7 +72,24 @@
           <button type="button" class="speed-option mode-card" data-mode="death_over">
             <span class="mode-badge" id="badge-death_over">₹19</span>
             <strong>DEATH OVER</strong>
-            <span>CHASE A TARGET · WIN 1 DEATH MATCH CREDIT</span>
+            <span>CHASE TARGET · WIN 1 DEATH MATCH CREDIT</span>
+          </button>
+          <button type="button" class="speed-option mode-card" data-mode="ninja_over">
+            <span class="mode-badge" id="badge-ninja_over">₹17</span>
+            <strong>NINJA OVER</strong>
+            <span>12 BALLS · BLIND PACE · CHASE TARGET REWARD</span>
+          </button>
+
+          <!-- Row 4: Super Ball, Technical Over, Support (last) -->
+          <button type="button" class="speed-option mode-card" data-mode="super_ball">
+            <span class="mode-badge" id="badge-super_ball">₹3</span>
+            <strong>SUPER BALL</strong>
+            <span>1 BALL · HIT 6 FOR NINJA OVER CREDIT</span>
+          </button>
+          <button type="button" class="speed-option mode-card" data-mode="technical_over">
+            <span class="mode-badge" id="badge-technical_over">₹7</span>
+            <strong>TECHNICAL OVER</strong>
+            <span>6 BALLS · HIT 6s FOR FREE SUPER BALL</span>
           </button>
           <button type="button" class="speed-option mode-card support-card" data-mode="support">
             <span class="mode-badge">ANY AMOUNT</span>
@@ -225,6 +242,14 @@
       <div class="score-hero">
         <div class="score-big"><span id="overallScore">0</span><span class="score-denom">/100</span></div>
         <p id="verdict" class="result-sub">Fast bowling is tough over 2 overs. Reset, focus and take on another spell.</p>
+      </div>
+
+      <div id="rewardChoiceBox" class="reward-choice-box" hidden>
+        <span class="micro-label">NINJA OVER REWARD — PICK 1 CREDIT</span>
+        <div class="actions-row">
+          <button id="claimDeathMatchCredit" class="secondary-btn" type="button">+1 DEATH MATCH CREDIT</button>
+          <button id="claimDeathOverCredit" class="secondary-btn" type="button">+1 DEATH OVER CREDIT</button>
+        </div>
       </div>
 
       <div class="summary-grid">
